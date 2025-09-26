@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SAPIENS AGENCY Web App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- FullCalendar & Chart.js CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #004aad;
+      --primary-dark: #003080;
+      --accent: #e6f0ff;
+      --bg: #f4f6f8;
+      --radius: 8px;
+      --shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: #222;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      position: fixed;
+      width: 100vw;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    nav {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    nav button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    nav button.active, nav button:hover {
+      background: var(--primary-dark);
+    }
+    #menuToggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+    #menuToggle span {
+      width: 25px; height: 3px; background: #fff; border-radius: 2px;
+    }
+    main {
+      margin-top: 80px;
+      padding: 2rem;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .dashboard-section {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    h2 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: #fff;
+    }
+    th, td {
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid #eaeaea;
+      text-align: left;
+    }
+    th { background: var(--accent); }
+    input[type="search"], input[type="text"], input[type="password"] {
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin-bottom: 1rem;
+      width: 100%;
+      max-width: 300px;
+    }
+    .calendar-container {
+      min-height: 420px;
+    }
+    .hidden { display: none !important; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.7rem 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    .btn-primary:hover { background: var(--primary-dark);}
+    /* Login overlay */
+    #loginOverlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    #loginBox {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem 2.5rem;
+      min-width: 320px;
+      max-width: 90vw;
+    }
+    #loginBox h2 { margin-top: 0; }
+    #loginBox label { font-weight: 600; }
+    #loginBox select, #loginBox input {
+      margin-bottom: 1rem;
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    #loginBox .btn-primary { width: 100%; }
+    .error { color: #d32f2f; margin-bottom: 1rem; }
+    /* Responsive */
+    @media (max-width: 768px) {
+      header { flex-direction: column; align-items: flex-start; padding: 1rem;}
+      nav {
+        position: fixed; top: 80px; right: 0;
+        background: var(--primary);
+        flex-direction: column;
+        width: 200px;
+        height: calc(100% - 80px);
+        transform: translateX(100%);
+        transition: transform 0.3s;
+        padding-top: 1rem;
+        z-index: 101;
+      }
+      nav.open { transform: translateX(0); }
+      nav button { padding: 1rem; font-size: 1.1rem; border-radius: 0; border-bottom: 1px solid rgba(255,255,255,0.1);}
+      #menuToggle { display: flex; margin-left: auto;}
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Overlay -->
+<div id="loginOverlay">
+  <form id="loginBox" autocomplete="off" aria-label="Login form">
+    <h2>Login to SAPIENS AGENCY</h2>
+    <div class="error" id="loginError" style="display:none;"></div>
+    <label for="loginUser">Username</label>
+    <input type="text" id="loginUser" required autofocus />
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" required />
+    <label for="loginRole">Role</label>
+    <select id="loginRole" required>
+      <option value="admin">Admin</option>
+      <option value="translator">Translator</option>
+      <option value="interpreter">Interpreter</option>
+    </select>
+    <button class="btn-primary" type="submit">Login</button>
+  </form>
+</div>
+
+<header>
+  <h1>SAPIENS AGENCY</h1>
+  <div id="menuToggle" aria-label="Open navigation menu" tabindex="0" role="button">
+    <span></span><span></span><span></span>
+  </div>
+  <nav id="nav" aria-label="Main navigation">
+    <button data-page="sessions" class="active">Sessions</button>
+    <button data-page="projects">Projects</button>
+    <button data-page="calendar">Calendar</button>
+    <button data-page="revenue" data-admin-only="true">Revenue Reports</button>
+    <button data-page="profile">My Profile</button>
+    <button id="logoutBtn">Logout</button>
+  </nav>
+</header>
+
+<main>
+  <!-- SESSIONS DASHBOARD -->
+  <section id="page-sessions" class="dashboard-section">
+    <h2>Active Sessions</h2>
+    <input type="search" id="sessionSearch" placeholder="Search sessions..." aria-label="Search sessions" />
+    <table>
+      <thead>
+        <tr><th>User</th><th>Role</th><th>Login Time</th><th>Status</th></tr>
+      </thead>
+      <tbody id="sessionsTableBody"></tbody>
+    </table>
+  </section>
+
+  <!-- PROJECTS DASHBOARD -->
+  <section id="page-projects" class="dashboard-section hidden">
+    <h2>Current & Upcoming Projects</h2>
+    <table>
+      <thead>
+        <tr><th>Project Name</th><th>Assigned To</th><th>Deadline</th><th>Status</th></tr>
+      </thead>
+      <tbody id="projectsTableBody"></tbody>
+    </table>
+  </section>
+
+  <!-- CALENDAR DASHBOARD -->
+  <section id="page-calendar" class="dashboard-section hidden">
+    <h2>Translator/Interpreter Calendar</h2>
+    <div class="calendar-container">
+      <div id="calendar"></div>
+    </div>
+  </section>
+
+  <!-- REVENUE DASHBOARD (admin only) -->
+  <section id="page-revenue" class="dashboard-section hidden">
+    <h2>Revenue Reports (Admin Only)</h2>
+    <canvas id="revenueChart" height="120"></canvas>
+  </section>
+
+  <!-- PROFILE PAGE -->
+  <section id="page-profile" class="dashboard-section hidden">
+    <h2>My Profile</h2>
+    <div id="profile-info"></div>
+    <h3>Event History</h3>
+    <ul id="event-history"></ul>
+    <h3>Work Progress</h3>
+    <div id="work-progress"></div>
+  </section>
+</main>
+
+<script>
+/* --- SIMULATED DATA --- */
+const sessions = [
+  { user: "Translator A", role: "Translator", loginTime: "10:15 AM", status: "Active" },
+  { user: "Interpreter B", role: "Interpreter", loginTime: "09:50 AM", status: "Active" },
+  { user: "Admin User", role: "Admin", loginTime: "08:30 AM", status: "Idle" }
+];
+const projects = [
+  { name: "Project Alpha", assignedTo: "Translator A", deadline: "2025-07-15", status: "In Progress" },
+  { name: "Project Beta", assignedTo: "Interpreter B", deadline: "2025-07-20", status: "Pending" },
+  { name: "Project Gamma", assignedTo: "Translator C", deadline: "2025-06-30", status: "Overdue" }
+];
+const profileEvents = [
+  "Project Alpha - Completed",
+  "Project Beta - Assigned"
+];
+const workProgress = [
+  { project: "Project Alpha", progress: 75 },
+  { project: "Project Beta", progress: 0 }
+];
+const revenueData = {
+  labels: ['April', 'May', 'June', 'July'],
+  values: [12000, 15000, 13000, 17000]
+};
+
+/* --- AUTH & ROLE LOGIC --- */
+let currentUser = null;
+
+function showLogin(errorMsg = "") {
+  document.getElementById('loginOverlay').style.display = "flex";
+  document.getElementById('loginError').style.display = errorMsg ? "block" : "none";
+  document.getElementById('loginError').textContent = errorMsg;
+}
+function hideLogin() {
+  document.getElementById('loginOverlay').style.display = "none";
+}
+function handleLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const role = document.getElementById('loginRole').value;
+  if (!user || !pass) {
+    showLogin("Please enter username and password.");
+    return;
+  }
+  // Simulate login success
+  currentUser = { name: user, role: role };
+  hideLogin();
+  setupRoleBasedUI();
+  renderAll();
+}
+document.getElementById('loginBox').addEventListener('submit', handleLogin);
+showLogin();
+
+/* --- ROLE-BASED NAVIGATION --- */
+function setupRoleBasedUI() {
+  // Hide admin-only nav buttons if not admin
+  document.querySelectorAll('[data-admin-only="true"]').forEach(btn => {
+    btn.style.display = (currentUser.role === 'admin') ? '' : 'none';
+  });
+}
+
+/* --- NAVIGATION LOGIC --- */
+const nav = document.getElementById('nav');
+const menuToggle = document.getElementById('menuToggle');
+const sections = {
+  sessions: document.getElementById('page-sessions'),
+  projects: document.getElementById('page-projects'),
+  calendar: document.getElementById('page-calendar'),
+  revenue: document.getElementById('page-revenue'),
+  profile: document.getElementById('page-profile')
+};
+function showSection(page) {
+  Object.keys(sections).forEach(key => {
+    sections[key].classList.toggle('hidden', key !== page);
+  });
+  document.querySelectorAll('nav button[data-page]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === page);
+  });
+  // Close nav on mobile
+  nav.classList.remove('open');
+}
+nav.addEventListener('click', e => {
+  if (e.target.tagName === "BUTTON" && e.target.dataset.page) {
+    // Prevent access to admin-only pages
+    if (e.target.dataset.adminOnly === "true" && currentUser.role !== "admin") {
+      alert("Access denied: Admins only.");
+      return;
+    }
+    showSection(e.target.dataset.page);
+  }
+});
+menuToggle.addEventListener('click', () => nav.classList.toggle('open'));
+menuToggle.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') nav.classList.toggle('open');
+});
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentUser = null;
+  showLogin();
+});
+
+/* --- DASHBOARD RENDERING --- */
+function renderSessions(filter = "") {
+  const tbody = document.getElementById('sessionsTableBody');
+  tbody.innerHTML = "";
+  sessions.filter(s => s.user.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${s.user}</td><td>${s.role}</td><td>${s.loginTime}</td><td>${s.status}</td>`;
+      tbody.appendChild(tr);
+    });
+}
+document.getElementById('sessionSearch').addEventListener('input', e => renderSessions(e.target.value));
+
+function renderProjects() {
+  const tbody = document.getElementById('projectsTableBody');
+  tbody.innerHTML = "";
+  projects.forEach(p => {
+    const tr = document.createElement('tr');
+    if (p.status === "Overdue") tr.style.color = "red";
+    tr.innerHTML = `<td>${p.name}</td><td>${p.assignedTo}</td><td>${p.deadline}</td><td>${p.status}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderProfile() {
+  document.getElementById('profile-info').innerHTML = `
+    <p><strong>Name:</strong> ${currentUser.name}</p>
+    <p><strong>Role:</strong> ${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}</p>
+  `;
+  document.getElementById('event-history').innerHTML =
+    profileEvents.map(ev => `<li>${ev}</li>`).join('');
+  document.getElementById('work-progress').innerHTML =
+    workProgress.map(wp => `<p>${wp.project}: ${wp.progress}% complete</p>`).join('');
+}
+
+let calendarInstance = null;
+function renderCalendar() {
+  if (calendarInstance) {
+    calendarInstance.destroy();
+  }
+  calendarInstance = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView: 'dayGridMonth',
+    height: 420,
+    events: [
+      { title: 'Project Alpha', start: '2025-07-10', end: '2025-07-15', color: '#007bff' },
+      { title: 'Interpreter B Available', start: '2025-07-16', allDay: true, color: '#28a745' }
+    ],
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek'
+    }
+  });
+  calendarInstance.render();
+}
+
+let revenueChart = null;
+function renderRevenue() {
+  if (currentUser.role !== "admin") return;
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+  if (revenueChart) revenueChart.destroy();
+  revenueChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: revenueData.labels,
+      datasets: [{
+        label: 'Revenue ($)',
+        data: revenueData.values,
+        backgroundColor: 'rgba(0, 74, 173, 0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+function renderAll() {
+  renderSessions();
+  renderProjects();
+  renderProfile();
+  renderCalendar();
+  renderRevenue();
+  // Default to sessions dashboard
+  showSection('sessions');
+}
+
+/* --- INITIALIZATION --- */
+if (currentUser) {
+  setupRoleBasedUI();
+  renderAll();
+}
+</script>
+
+</body>
+</html>
