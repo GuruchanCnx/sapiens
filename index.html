@@ -1,458 +1,1939 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>SAPIENS AGENCY Web App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- FullCalendar & Chart.js CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SAPIENS AGENCY - Professional Translation &amp; Interpretation Services. Expert linguists, certified translations, simultaneous &amp; consecutive interpreting worldwide.">
+  <title>SAPIENS AGENCY • Professional Translation &amp; Interpreting</title>
+  
+  <!-- External Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+    
     :root {
-      --primary: #004aad;
-      --primary-dark: #003080;
-      --accent: #e6f0ff;
-      --bg: #f4f6f8;
-      --radius: 8px;
-      --shadow: 0 2px 6px rgba(0,0,0,0.08);
+      --primary: #0A2540;
+      --primary-light: #1E3A5F;
+      --accent: #3B82F6;
+      --accent-light: #60A5FA;
+      --success: #10B981;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --text-light: #64748B;
+      --border: #E2E8F0;
+      --radius: 12px;
+      --shadow: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.1);
     }
+    
     * { box-sizing: border-box; }
+    
     body {
       margin: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Inter', system_ui, sans-serif;
       background: var(--bg);
-      color: #222;
+      color: var(--text);
+      line-height: 1.6;
     }
+    
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+    
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    
+    /* Header &amp; Nav */
     header {
-      background: var(--primary);
-      color: #fff;
+      background: #fff;
+      box-shadow: 0 1px 0 var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1rem 2rem;
-      position: fixed;
-      width: 100vw;
-      top: 0;
-      z-index: 100;
+      padding: 1rem 0;
     }
-    header h1 {
-      font-size: 1.5rem;
-      margin: 0;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-    nav {
+    
+    .logo {
       display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    
+    .logo i {
+      color: var(--accent);
+      font-size: 2rem;
+    }
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+    }
+    
+    .nav-actions {
+      display: flex;
+      align-items: center;
       gap: 1rem;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1.4rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .btn-accent:hover {
+      background: #2563eb;
+    }
+    
+    .btn-sm {
+      padding: 0.45rem 1rem;
+      font-size: 0.875rem;
+    }
+    
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0A2540 0%, #1E3A5F 100%);
+      color: white;
+      padding: 7rem 0 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 45%;
+      background: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 800%22%3E%3Cpath fill=%22%233B82F6%22 fill-opacity=%220.08%22 d=%22M1200 0l-200 400 150 250-300 150 50 200-250-100-100 300-200-250-50 150-150-200z%22/%3E%3C/svg%27') no-repeat;
+      background-size: cover;
+      opacity: 0.6;
+    }
+    
+    .hero-content {
+      max-width: 620px;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hero h1 {
+      font-size: 3.25rem;
+      line-height: 1.05;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+    }
+    
+    .hero p {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+    }
+    
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+    
+    .hero-stat {
+      text-align: left;
+    }
+    
+    .hero-stat .number {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    
+    .hero-stat .label {
+      font-size: 0.875rem;
+      opacity: 0.75;
+    }
+    
+    /* Sections */
+    section {
+      padding: 5rem 0;
+    }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .section-header h2 {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary);
+    }
+    
+    .section-header p {
+      font-size: 1.15rem;
+      color: var(--text-light);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+    
+    .service-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--border);
+    }
+    
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgb(15 23 42 / 0.1), 0 8px 10px -6px rgb(15 23 42 / 0.1);
+    }
+    
+    .service-icon {
+      width: 58px;
+      height: 58px;
+      background: #E0E7FF;
+      color: var(--accent);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      margin-bottom: 1.25rem;
+    }
+    
+    .service-card h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.35rem;
+    }
+    
+    /* About */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
       align-items: center;
     }
-    nav button {
-      background: transparent;
-      border: none;
-      color: #fff;
+    
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    
+    .stat-card {
+      background: var(--card);
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    
+    .stat-card .number {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 2rem;
+    }
+    
+    .team-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    
+    .team-card:hover {
+      transform: translateY(-6px);
+    }
+    
+    .team-avatar {
+      width: 100%;
+      height: 210px;
+      background: linear-gradient(135deg, #64748b, #334155);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3.5rem;
+      position: relative;
+    }
+    
+    .team-avatar::after {
+      content: attr(data-initials);
+      font-weight: 700;
+      font-size: 2.75rem;
+      letter-spacing: -.02em;
+    }
+    
+    .team-info {
+      padding: 1.5rem 1.25rem;
+    }
+    
+    .team-info h4 {
+      margin: 0 0 0.25rem;
+      font-size: 1.15rem;
+    }
+    
+    .team-info .role {
+      color: var(--accent);
       font-weight: 600;
-      cursor: pointer;
-      padding: 0.5rem 1rem;
-      border-radius: 4px;
-      transition: background 0.2s;
+      font-size: 0.9rem;
     }
-    nav button.active, nav button:hover {
-      background: var(--primary-dark);
+    
+    .team-info .langs {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--text-light);
     }
-    #menuToggle {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      cursor: pointer;
-    }
-    #menuToggle span {
-      width: 25px; height: 3px; background: #fff; border-radius: 2px;
-    }
-    main {
-      margin-top: 80px;
-      padding: 2rem;
-      max-width: 1200px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .dashboard-section {
+    
+    /* Testimonials */
+    .testimonials {
       background: #fff;
+    }
+    
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+    
+    .testimonial-card {
+      background: var(--bg);
+      padding: 2rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    
+    .testimonial-card::before {
+      content: '“';
+      position: absolute;
+      top: 1.25rem;
+      left: 1.75rem;
+      font-size: 5rem;
+      line-height: 1;
+      font-family: Georgia, serif;
+      color: #CBD5E1;
+      opacity: 0.3;
+    }
+    
+    .testimonial-content {
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .testimonial-author .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+    
+    /* Portfolio / Case Studies */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.75rem;
+    }
+    
+    .portfolio-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all .3s ease;
+    }
+    
+    .portfolio-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .portfolio-img {
+      height: 190px;
+      background: linear-gradient(#1E3A5F, #0A2540);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      position: relative;
+    }
+    
+    .portfolio-img .badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255,255,255,0.9);
+      color: var(--primary);
+      padding: 0.2rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 9999px;
+    }
+    
+    .portfolio-content {
+      padding: 1.5rem;
+    }
+    
+    .portfolio-content h4 {
+      margin: 0 0 .4rem;
+    }
+    
+    /* Contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5rem;
+    }
+    
+    .contact-form {
+      background: var(--card);
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+    
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color .2s;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    
+    textarea.form-control {
+      min-height: 130px;
+      resize: vertical;
+    }
+    
+    /* Dashboard */
+    .dashboard {
+      display: none;
+      padding-top: 2rem;
+    }
+    
+    .dashboard.active {
+      display: block;
+    }
+    
+    .nav-dashboard {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .nav-dashboard .nav-links a {
+      color: #CBD5E1;
+    }
+    
+    .nav-dashboard .nav-links a.active,
+    .nav-dashboard .nav-links a:hover {
+      color: white;
+    }
+    
+    .dashboard-section {
+      background: var(--card);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       margin-bottom: 2rem;
-      padding: 1.5rem;
-      min-width: 0;
-      overflow-x: auto;
+      padding: 2rem;
     }
-    h2 {
-      color: var(--primary);
-      margin-top: 0;
+    
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
     }
+    
+    .section-title h3 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+    
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 1rem;
-      background: #fff;
     }
-    th, td {
-      padding: 0.5rem 1rem;
-      border-bottom: 1px solid #eaeaea;
+    
+    th {
+      background: #F1F5F9;
       text-align: left;
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-light);
     }
-    th { background: var(--accent); }
-    input[type="search"], input[type="text"], input[type="password"] {
-      padding: 0.5rem;
-      border-radius: 4px;
-      border: 1px solid #ccc;
-      margin-bottom: 1rem;
-      width: 100%;
-      max-width: 300px;
+    
+    td {
+      padding: 0.85rem 1rem;
+      border-top: 1px solid var(--border);
     }
-    .calendar-container {
-      min-height: 420px;
+    
+    .status {
+      padding: 0.2rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
-    .hidden { display: none !important; }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 0.7rem 1.4rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 1rem;
-    }
-    .btn-primary:hover { background: var(--primary-dark);}
-    /* Login overlay */
-    #loginOverlay {
+    
+    .status-active { background: #D1FAE5; color: #065F46; }
+    .status-pending { background: #FEF3C7; color: #92400E; }
+    .status-overdue { background: #FEE2E2; color: #991B1B; }
+    .status-completed { background: #DBEAFE; color: #1E40AF; }
+    
+    .modal {
       position: fixed;
-      top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.2);
-      display: flex;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
       align-items: center;
       justify-content: center;
       z-index: 2000;
     }
-    #loginBox {
-      background: #fff;
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 25px 50px -12px rgb(15 23 42 / 0.4);
+    }
+    
+    .modal-header {
+      padding: 1.5rem 1.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-body {
+      padding: 1.75rem;
+    }
+    
+    .modal-footer {
+      padding: 1.25rem 1.75rem;
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+    
+    .calendar-container {
+      background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 2rem 2.5rem;
-      min-width: 320px;
-      max-width: 90vw;
+      padding: 1rem;
     }
-    #loginBox h2 { margin-top: 0; }
-    #loginBox label { font-weight: 600; }
-    #loginBox select, #loginBox input {
-      margin-bottom: 1rem;
-      width: 100%;
-      padding: 0.5rem;
-      border-radius: 4px;
-      border: 1px solid #ccc;
+    
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.25rem;
     }
-    #loginBox .btn-primary { width: 100%; }
-    .error { color: #d32f2f; margin-bottom: 1rem; }
+    
+    .metric-card {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 1.35rem 1.5rem;
+      border-radius: var(--radius);
+    }
+    
+    .metric-value {
+      font-size: 1.95rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    
+    .metric-label {
+      font-size: 0.875rem;
+      color: var(--text-light);
+      margin-top: 0.35rem;
+    }
+    
     /* Responsive */
-    @media (max-width: 768px) {
-      header { flex-direction: column; align-items: flex-start; padding: 1rem;}
-      nav {
-        position: fixed; top: 80px; right: 0;
-        background: var(--primary);
-        flex-direction: column;
-        width: 200px;
-        height: calc(100% - 80px);
-        transform: translateX(100%);
-        transition: transform 0.3s;
-        padding-top: 1rem;
-        z-index: 101;
+    @media (max-width: 900px) {
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
       }
-      nav.open { transform: translateX(0); }
-      nav button { padding: 1rem; font-size: 1.1rem; border-radius: 0; border-bottom: 1px solid rgba(255,255,255,0.1);}
-      #menuToggle { display: flex; margin-left: auto;}
-      main { padding: 1rem; }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .nav-actions {
+        gap: 0.5rem;
+      }
+      
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+    }
+    
+    .hidden { display: none !important; }
+    
+    .success-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10B981;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 9999px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 3000;
+      font-weight: 600;
+    }
+    
+    .nav-mobile {
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      
+      .nav-mobile {
+        display: block;
+      }
     }
   </style>
 </head>
 <body>
 
-<!-- Login Overlay -->
-<div id="loginOverlay">
-  <form id="loginBox" autocomplete="off" aria-label="Login form">
-    <h2>Login to SAPIENS AGENCY</h2>
-    <div class="error" id="loginError" style="display:none;"></div>
-    <label for="loginUser">Username</label>
-    <input type="text" id="loginUser" required autofocus />
-    <label for="loginPass">Password</label>
-    <input type="password" id="loginPass" required />
-    <label for="loginRole">Role</label>
-    <select id="loginRole" required>
-      <option value="admin">Admin</option>
-      <option value="translator">Translator</option>
-      <option value="interpreter">Interpreter</option>
-    </select>
-    <button class="btn-primary" type="submit">Login</button>
-  </form>
-</div>
-
+<!-- NAVIGATION -->
 <header>
-  <h1>SAPIENS AGENCY</h1>
-  <div id="menuToggle" aria-label="Open navigation menu" tabindex="0" role="button">
-    <span></span><span></span><span></span>
+  <div class="container">
+    <nav class="nav">
+      <a href="#" class="logo" onclick="showSection('home')">
+        <i class="fas fa-globe"></i>
+        <span>SAPIENS</span>
+      </a>
+      
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#" onclick="showSection('home')">Home</a></li>
+        <li><a href="#" onclick="showSection('services')">Services</a></li>
+        <li><a href="#" onclick="showSection('about')">About</a></li>
+        <li><a href="#" onclick="showSection('team')">Team</a></li>
+        <li><a href="#" onclick="showSection('portfolio')">Portfolio</a></li>
+        <li><a href="#" onclick="showSection('contact')">Contact</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button onclick="showLoginModal()" class="btn btn-outline btn-sm" id="loginNavBtn">
+          <i class="fas fa-user mr-2"></i> Login
+        </button>
+        <button onclick="showQuoteModal()" class="btn btn-primary btn-sm">
+          <i class="fas fa-envelope mr-2"></i> Get Quote
+        </button>
+        
+        <!-- Mobile nav -->
+        <div class="nav-mobile">
+          <button onclick="toggleMobileNav()" class="btn btn-outline btn-sm" style="padding: 0.45rem 0.75rem;">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
   </div>
-  <nav id="nav" aria-label="Main navigation">
-    <button data-page="sessions" class="active">Sessions</button>
-    <button data-page="projects">Projects</button>
-    <button data-page="calendar">Calendar</button>
-    <button data-page="revenue" data-admin-only="true">Revenue Reports</button>
-    <button data-page="profile">My Profile</button>
-    <button id="logoutBtn">Logout</button>
-  </nav>
 </header>
 
-<main>
-  <!-- SESSIONS DASHBOARD -->
-  <section id="page-sessions" class="dashboard-section">
-    <h2>Active Sessions</h2>
-    <input type="search" id="sessionSearch" placeholder="Search sessions..." aria-label="Search sessions" />
-    <table>
-      <thead>
-        <tr><th>User</th><th>Role</th><th>Login Time</th><th>Status</th></tr>
-      </thead>
-      <tbody id="sessionsTableBody"></tbody>
-    </table>
-  </section>
-
-  <!-- PROJECTS DASHBOARD -->
-  <section id="page-projects" class="dashboard-section hidden">
-    <h2>Current & Upcoming Projects</h2>
-    <table>
-      <thead>
-        <tr><th>Project Name</th><th>Assigned To</th><th>Deadline</th><th>Status</th></tr>
-      </thead>
-      <tbody id="projectsTableBody"></tbody>
-    </table>
-  </section>
-
-  <!-- CALENDAR DASHBOARD -->
-  <section id="page-calendar" class="dashboard-section hidden">
-    <h2>Translator/Interpreter Calendar</h2>
-    <div class="calendar-container">
-      <div id="calendar"></div>
+<!-- HOME / HERO -->
+<section id="section-home">
+  <div class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.1); padding: 0.35rem 1rem; border-radius: 9999px; font-size: 0.875rem; margin-bottom: 1.25rem;">
+          <span style="background: #3B82F6; width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+          <span>Trusted by 300+ global organizations</span>
+        </div>
+        
+        <h1>Expert Translation.<br>Flawless Interpretation.</h1>
+        <p>Connecting the world through language since 2012.<br>Certified professionals delivering precision across 90+ languages.</p>
+        
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <button onclick="showSection('contact')" class="btn btn-accent" style="padding: 0.85rem 2rem; font-size: 1.05rem;">
+            Request a Quote
+          </button>
+          <button onclick="showSection('services')" class="btn btn-outline" style="padding: 0.85rem 2rem; font-size: 1.05rem; color: white; border-color: rgba(255,255,255,0.4);">
+            Explore Services
+          </button>
+        </div>
+        
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="number">2,450+</div>
+            <div class="label">Projects Completed</div>
+          </div>
+          <div class="hero-stat">
+            <div class="number">98.4%</div>
+            <div class="label">Client Satisfaction</div>
+          </div>
+          <div class="hero-stat">
+            <div class="number">90+</div>
+            <div class="label">Languages</div>
+          </div>
+        </div>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- REVENUE DASHBOARD (admin only) -->
-  <section id="page-revenue" class="dashboard-section hidden">
-    <h2>Revenue Reports (Admin Only)</h2>
-    <canvas id="revenueChart" height="120"></canvas>
-  </section>
+<!-- SERVICES -->
+<section id="section-services" class="hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2>World-Class Language Services</h2>
+      <p>Comprehensive solutions tailored for businesses, governments, and individuals across every industry.</p>
+    </div>
+    
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-language"></i></div>
+        <h3>Document Translation</h3>
+        <p>Accurate, certified translations of legal, medical, technical, and marketing documents. 24-hour turnaround available.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">From $0.08/word</span>
+        </div>
+      </div>
+      
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-headset"></i></div>
+        <h3>Simultaneous Interpreting</h3>
+        <p>Live simultaneous interpreting for conferences, webinars, and high-stakes meetings with professional equipment.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">From $650/day</span>
+        </div>
+      </div>
+      
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-comments"></i></div>
+        <h3>Consecutive Interpreting</h3>
+        <p>Expert consecutive interpreting for legal proceedings, medical consultations, business negotiations, and more.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">From $320/hour</span>
+        </div>
+      </div>
+      
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-globe"></i></div>
+        <h3>Website &amp; App Localization</h3>
+        <p>Full localization services including cultural adaptation, SEO, UI/UX translation, and ongoing maintenance.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">From $2,500/project</span>
+        </div>
+      </div>
+      
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-file-contract"></i></div>
+        <h3>Certified &amp; Legal Translation</h3>
+        <p>Sworn, apostilled, and notarized translations accepted by courts, embassies, and government agencies globally.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">Starting at $95</span>
+        </div>
+      </div>
+      
+      <div class="service-card">
+        <div class="service-icon"><i class="fas fa-video"></i></div>
+        <h3>Remote Video Interpreting</h3>
+        <p>High-quality remote interpreting via Zoom, Microsoft Teams, or our secure platform. Available 24/7.</p>
+        <div style="margin-top: 1.25rem;">
+          <span class="status status-completed">From $185/hour</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <!-- PROFILE PAGE -->
-  <section id="page-profile" class="dashboard-section hidden">
-    <h2>My Profile</h2>
-    <div id="profile-info"></div>
-    <h3>Event History</h3>
-    <ul id="event-history"></ul>
-    <h3>Work Progress</h3>
-    <div id="work-progress"></div>
-  </section>
-</main>
+<!-- ABOUT -->
+<section id="section-about" class="hidden">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <h2 style="font-size: 2.65rem; line-height: 1.1;">Bridging cultures.<br>Empowering communication.</h2>
+        <p style="font-size: 1.1rem; color: var(--text-light); margin: 1.5rem 0;">Founded in 2012 in Geneva, SAPIENS AGENCY has become one of Europe's most respected language service providers. We combine human expertise with cutting-edge translation technology to deliver unparalleled accuracy and speed.</p>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <div>
+            <div style="font-weight:700; color: var(--accent);">ISO 17100</div>
+            <div style="font-size:0.875rem;">Certified</div>
+          </div>
+          <div>
+            <div style="font-weight:700; color: var(--accent);">ATA • CIOL</div>
+            <div style="font-size:0.875rem;">Member</div>
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="number">142</div>
+            <div style="font-weight:600; margin-top:0.4rem;">Full-time linguists</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">Across 28 countries</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">48</div>
+            <div style="font-weight:600; margin-top:0.4rem;">Languages with native coverage</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">Including rare dialects</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">9.4</div>
+            <div style="font-weight:600; margin-top:0.4rem;">Average client NPS</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">Industry leading</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">15</div>
+            <div style="font-weight:600; margin-top:0.4rem;">Enterprise clients</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">Fortune 500</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="section-team" class="hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2>Meet Our Expert Linguists</h2>
+      <p>Handpicked professionals with deep domain expertise and native-level fluency.</p>
+    </div>
+    
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar" data-initials="EL"></div>
+        <div class="team-info">
+          <h4>Dr. Elena Rossi</h4>
+          <div class="role">Lead Legal Translator</div>
+          <div class="langs">EN • IT • ES • FR • DE</div>
+          <div style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-light);">15 years • 3,200+ documents</div>
+        </div>
+      </div>
+      
+      <div class="team-card">
+        <div class="team-avatar" data-initials="MK"></div>
+        <div class="team-info">
+          <h4>Dr. Marcus Klein</h4>
+          <div class="role">Conference Interpreter</div>
+          <div class="langs">DE • EN • FR • RU • ZH</div>
+          <div style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-light);">18 years • EU &amp; UN accredited</div>
+        </div>
+      </div>
+      
+      <div class="team-card">
+        <div class="team-avatar" data-initials="AK"></div>
+        <div class="team-info">
+          <h4>Aisha Khan</h4>
+          <div class="role">Medical &amp; Life Sciences</div>
+          <div class="langs">EN • AR • FR • PT • HI</div>
+          <div style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-light);">12 years • FDA &amp; EMA certified</div>
+        </div>
+      </div>
+      
+      <div class="team-card">
+        <div class="team-avatar" data-initials="YT"></div>
+        <div class="team-info">
+          <h4>Yuki Tanaka</h4>
+          <div class="role">Localization Director</div>
+          <div class="langs">JA • EN • KO • ZH • TH</div>
+          <div style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-light);">14 years • 120+ websites localized</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2.5rem;">
+      <button onclick="showSection('contact')" class="btn btn-outline">View Full Team Directory</button>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="section-portfolio" class="hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2>Recent Projects &amp; Case Studies</h2>
+      <p>Delivering excellence for leading organizations across the globe.</p>
+    </div>
+    
+    <div class="portfolio-grid">
+      <div class="portfolio-card">
+        <div class="portfolio-img">
+          <div style="text-align:center;">
+            <i class="fas fa-balance-scale" style="font-size:3rem; opacity:0.9;"></i>
+          </div>
+          <div class="badge">Legal</div>
+        </div>
+        <div class="portfolio-content">
+          <h4>International Court of Justice</h4>
+          <p style="font-size:0.95rem; color:var(--text-light); margin:0.5rem 0 1rem;">Translation of 1,250 pages of proceedings into 6 languages in 11 days.</p>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.875rem;">
+            <span><strong>98.7%</strong> accuracy</span>
+            <span style="color:#10B981; font-weight:600;">Completed</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="portfolio-card">
+        <div class="portfolio-img">
+          <div style="text-align:center;">
+            <i class="fas fa-flask" style="font-size:3rem; opacity:0.9;"></i>
+          </div>
+          <div class="badge">Pharma</div>
+        </div>
+        <div class="portfolio-content">
+          <h4>Novartis Clinical Trials</h4>
+          <p style="font-size:0.95rem; color:var(--text-light); margin:0.5rem 0 1rem;">Localization of 47 clinical trial documents &amp; 8 video campaigns across 22 countries.</p>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.875rem;">
+            <span><strong>42</strong> languages</span>
+            <span style="color:#10B981; font-weight:600;">Completed</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="portfolio-card">
+        <div class="portfolio-img">
+          <div style="text-align:center;">
+            <i class="fas fa-globe-europe" style="font-size:3rem; opacity:0.9;"></i>
+          </div>
+          <div class="badge">EU</div>
+        </div>
+        <div class="portfolio-content">
+          <h4>European Parliament</h4>
+          <p style="font-size:0.95rem; color:var(--text-light); margin:0.5rem 0 1rem;">Simultaneous interpreting for 14 plenary sessions and 3 committee hearings.</p>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.875rem;">
+            <span><strong>120</strong> interpreters</span>
+            <span style="color:#10B981; font-weight:600;">Completed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="section-testimonials" style="background:#fff; padding:4rem 0;" class="hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2>Trusted by Industry Leaders</h2>
+    </div>
+    
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-content">
+          "SAPIENS delivered flawless simultaneous interpretation during our global product launch. The quality and professionalism exceeded every expectation."
+        </div>
+        <div class="testimonial-author">
+          <div class="avatar">SR</div>
+          <div>
+            <div style="font-weight:600;">Sarah Rodriguez</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">Head of Communications, Spotify</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="testimonial-card">
+        <div class="testimonial-content">
+          "We rely on SAPIENS for all our legal and regulatory translations. Their certified team consistently delivers on tight deadlines with impeccable quality."
+        </div>
+        <div class="testimonial-author">
+          <div class="avatar">JM</div>
+          <div>
+            <div style="font-weight:600;">James Moreau</div>
+            <div style="font-size:0.875rem; color:var(--text-light);">General Counsel, LVMH</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="section-contact" class="hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2>Let's Start Your Project</h2>
+      <p>Request a free quote or schedule a consultation with one of our language specialists.</p>
+    </div>
+    
+    <div class="contact-grid">
+      <!-- Contact Form -->
+      <div class="contact-form">
+        <form id="contactForm" onsubmit="submitContactForm(event)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-control" id="contactName" required placeholder="Jane Doe">
+          </div>
+          <div class="form-group">
+            <label>Company / Organization</label>
+            <input type="text" class="form-control" id="contactCompany" placeholder="Acme Corp">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" class="form-control" id="contactEmail" required placeholder="you@company.com">
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" class="form-control" id="contactPhone" placeholder="+41 22 123 4567">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Service Required</label>
+            <select class="form-control" id="contactService" required>
+              <option value="">Select a service</option>
+              <option value="translation">Document Translation</option>
+              <option value="simultaneous">Simultaneous Interpreting</option>
+              <option value="consecutive">Consecutive Interpreting</option>
+              <option value="localization">Website Localization</option>
+              <option value="certified">Certified Legal Translation</option>
+              <option value="remote">Remote Video Interpreting</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Project Details</label>
+            <textarea class="form-control" id="contactMessage" placeholder="Please describe your project, language pairs, deadlines, and any special requirements..." required></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width:100%; padding: 0.95rem;">Submit Request</button>
+        </form>
+      </div>
+      
+      <!-- Contact Info -->
+      <div>
+        <div style="margin-bottom: 2.5rem;">
+          <h4 style="margin-bottom: 0.75rem;">Global Headquarters</h4>
+          <p style="color: var(--text-light);">Rue de la Paix 18<br>1201 Geneva, Switzerland</p>
+          <p style="margin-top: 0.75rem;">
+            <a href="tel:+41225551234" style="color:var(--accent); text-decoration:none;">+41 22 555 1234</a><br>
+            <a href="mailto:hello@sapiens.agency" style="color:var(--accent); text-decoration:none;">hello@sapiens.agency</a>
+          </p>
+        </div>
+        
+        <div>
+          <h4 style="margin-bottom: 0.75rem;">Other Offices</h4>
+          <div style="display:flex; flex-direction:column; gap:0.65rem; font-size:0.95rem;">
+            <div><strong>London:</strong> +44 20 7946 0958</div>
+            <div><strong>New York:</strong> +1 (212) 555-0192</div>
+            <div><strong>Tokyo:</strong> +81 3-4578-9012</div>
+          </div>
+        </div>
+        
+        <div style="margin-top: 2.25rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+          <div style="font-weight:600; margin-bottom:0.75rem;">Follow Us</div>
+          <div style="display:flex; gap:1.25rem; font-size:1.4rem;">
+            <a href="#" style="color:#64748B;"><i class="fab fa-linkedin"></i></a>
+            <a href="#" style="color:#64748B;"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color:#64748B;"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD SECTION -->
+<section id="section-dashboard" class="hidden" style="padding-top: 3rem; background: #F8FAFC;">
+  <div class="container">
+    <!-- Dashboard Header -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 2rem;">
+      <div>
+        <h2 style="margin:0; font-size:2rem;">Client Dashboard</h2>
+        <p style="color: var(--text-light); margin-top:0.25rem;" id="dashboardWelcome">Welcome back, <span id="userNameDisplay"></span></p>
+      </div>
+      <div>
+        <button onclick="logout()" class="btn btn-outline btn-sm">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+    
+    <!-- Quick Metrics -->
+    <div class="metric-grid" style="margin-bottom: 2rem;">
+      <div class="metric-card">
+        <div class="metric-value" id="metricProjects">24</div>
+        <div class="metric-label">Active Projects</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metricSessions">18</div>
+        <div class="metric-label">Sessions This Month</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metricRevenue">$184k</div>
+        <div class="metric-label">Revenue (YTD)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="metricSatisfaction">97</div>
+        <div class="metric-label">Client Satisfaction</div>
+      </div>
+    </div>
+    
+    <!-- Tabs for Dashboard -->
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom: 2px solid #E2E8F0; padding-bottom:0.25rem;">
+      <button onclick="showDashboardTab('sessions')" id="tab-sessions" class="btn btn-sm active" style="background:#fff; color:var(--primary); border:1px solid #E2E8F0; box-shadow:none;">Sessions</button>
+      <button onclick="showDashboardTab('projects')" id="tab-projects" class="btn btn-sm" style="background:#fff; color:var(--primary); border:1px solid #E2E8F0; box-shadow:none;">Projects</button>
+      <button onclick="showDashboardTab('calendar')" id="tab-calendar" class="btn btn-sm" style="background:#fff; color:var(--primary); border:1px solid #E2E8F0; box-shadow:none;">Calendar</button>
+      <button onclick="showDashboardTab('revenue')" id="tab-revenue" class="btn btn-sm" style="background:#fff; color:var(--primary); border:1px solid #E2E8F0; box-shadow:none;" data-admin-only="true">Revenue</button>
+      <button onclick="showDashboardTab('profile')" id="tab-profile" class="btn btn-sm" style="background:#fff; color:var(--primary); border:1px solid #E2E8F0; box-shadow:none;">Profile</button>
+    </div>
+    
+    <!-- SESSIONS TAB -->
+    <div id="dashboard-sessions" class="dashboard-section">
+      <div class="section-title">
+        <h3>Active Sessions</h3>
+        <button onclick="addNewSession()" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Session</button>
+      </div>
+      
+      <div style="margin-bottom:1rem;">
+        <input type="text" id="sessionSearch" placeholder="Search sessions..." class="form-control" style="max-width:320px; padding:0.6rem 1rem;" oninput="filterSessions()">
+      </div>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Login Time</th>
+            <th>Status</th>
+            <th style="width:120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsTableBody"></tbody>
+      </table>
+    </div>
+    
+    <!-- PROJECTS TAB -->
+    <div id="dashboard-projects" class="dashboard-section hidden">
+      <div class="section-title">
+        <h3>Current &amp; Upcoming Projects</h3>
+        <button onclick="addNewProject()" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Project</button>
+      </div>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Assigned To</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th style="width:120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="projectsTableBody"></tbody>
+      </table>
+    </div>
+    
+    <!-- CALENDAR TAB -->
+    <div id="dashboard-calendar" class="dashboard-section hidden">
+      <div class="section-title">
+        <h3>Schedule &amp; Availability</h3>
+      </div>
+      <div class="calendar-container">
+        <div id="calendar"></div>
+      </div>
+    </div>
+    
+    <!-- REVENUE TAB (Admin) -->
+    <div id="dashboard-revenue" class="dashboard-section hidden">
+      <div class="section-title">
+        <h3>Revenue Reports</h3>
+      </div>
+      <canvas id="revenueChart" height="110"></canvas>
+    </div>
+    
+    <!-- PROFILE TAB -->
+    <div id="dashboard-profile" class="dashboard-section hidden">
+      <div class="section-title">
+        <h3>My Profile</h3>
+      </div>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:2.5rem;">
+        <div id="profile-info"></div>
+        
+        <div>
+          <h4 style="margin-bottom:1rem;">Event History</h4>
+          <ul id="event-history" style="padding-left:1.1rem; line-height:1.9;"></ul>
+          
+          <h4 style="margin:2rem 0 1rem;">Work Progress</h4>
+          <div id="work-progress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin:0;">Login to SAPIENS</h3>
+      <button onclick="hideLoginModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUser" class="form-control" required value="admin">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" class="form-control" required value="demo123">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="loginRole" class="form-control" required>
+            <option value="admin">Administrator</option>
+            <option value="translator">Translator</option>
+            <option value="interpreter">Interpreter</option>
+          </select>
+        </div>
+        <div id="loginError" style="color:#ef4444; font-size:0.875rem; margin-bottom:0.75rem; display:none;"></div>
+        
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+      <div style="text-align:center; margin-top:1.25rem; font-size:0.875rem; color:#64748B;">
+        Demo credentials: any username / demo123
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE MODAL -->
+<div id="quoteModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin:0;">Request a Quote</h3>
+      <button onclick="hideQuoteModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="quoteForm" onsubmit="submitQuoteForm(event)">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="quoteName" class="form-control" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="quoteEmail" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="quotePhone" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Service Type</label>
+          <select id="quoteService" class="form-control" required>
+            <option value="">Choose service</option>
+            <option value="translation">Document Translation</option>
+            <option value="interpreting">Interpreting Services</option>
+            <option value="localization">Localization</option>
+            <option value="certified">Certified Translation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Language Pair</label>
+          <input type="text" id="quoteLanguages" class="form-control" placeholder="e.g. English → Spanish" required>
+        </div>
+        <div class="form-group">
+          <label>Project Details</label>
+          <textarea id="quoteDetails" class="form-control" rows="3" placeholder="Brief description, deadline, word count..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Quote Request</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="background:#0A2540; color:#CBD5E1; padding:3rem 0 2rem; margin-top:4rem;">
+  <div class="container">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:2rem;">
+      <div>
+        <div class="logo" style="color:white; margin-bottom:0.75rem;">
+          <i class="fas fa-globe"></i> SAPIENS
+        </div>
+        <div style="font-size:0.9rem; max-width:240px;">Professional translation and interpreting since 2012.</div>
+      </div>
+      
+      <div style="display:flex; gap:3.5rem; flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:600; color:white; margin-bottom:0.75rem;">Company</div>
+          <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.9rem;">
+            <a href="#" onclick="showSection('about')" style="color:#CBD5E1; text-decoration:none;">About Us</a>
+            <a href="#" onclick="showSection('team')" style="color:#CBD5E1; text-decoration:none;">Our Team</a>
+            <a href="#" style="color:#CBD5E1; text-decoration:none;">Careers</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600; color:white; margin-bottom:0.75rem;">Services</div>
+          <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.9rem;">
+            <a href="#" onclick="showSection('services')" style="color:#CBD5E1; text-decoration:none;">Translation</a>
+            <a href="#" onclick="showSection('services')" style="color:#CBD5E1; text-decoration:none;">Interpreting</a>
+            <a href="#" onclick="showSection('services')" style="color:#CBD5E1; text-decoration:none;">Localization</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600; color:white; margin-bottom:0.75rem;">Support</div>
+          <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.9rem;">
+            <a href="#" onclick="showSection('contact')" style="color:#CBD5E1; text-decoration:none;">Contact</a>
+            <a href="#" style="color:#CBD5E1; text-decoration:none;">Privacy Policy</a>
+            <a href="#" style="color:#CBD5E1; text-decoration:none;">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #1E3A5F; text-align:center; font-size:0.85rem;">
+      © 2026 SAPIENS AGENCY. All rights reserved. • Geneva • London • New York • Tokyo
+    </div>
+  </div>
+</footer>
 
 <script>
-/* --- SIMULATED DATA --- */
-const sessions = [
-  { user: "Translator A", role: "Translator", loginTime: "10:15 AM", status: "Active" },
-  { user: "Interpreter B", role: "Interpreter", loginTime: "09:50 AM", status: "Active" },
-  { user: "Admin User", role: "Admin", loginTime: "08:30 AM", status: "Idle" }
+// ============== GLOBAL STATE ==============
+let currentUser = null;
+let calendarInstance = null;
+let revenueChartInstance = null;
+
+const sessionsData = [
+  { id: 1, user: "Dr. Elena Rossi", role: "Translator", loginTime: "09:15 AM", status: "Active" },
+  { id: 2, user: "Marcus Klein", role: "Interpreter", loginTime: "08:40 AM", status: "Active" },
+  { id: 3, user: "Aisha Khan", role: "Translator", loginTime: "10:05 AM", status: "Idle" },
+  { id: 4, user: "Yuki Tanaka", role: "Interpreter", loginTime: "07:30 AM", status: "Active" }
 ];
-const projects = [
-  { name: "Project Alpha", assignedTo: "Translator A", deadline: "2025-07-15", status: "In Progress" },
-  { name: "Project Beta", assignedTo: "Interpreter B", deadline: "2025-07-20", status: "Pending" },
-  { name: "Project Gamma", assignedTo: "Translator C", deadline: "2025-06-30", status: "Overdue" }
+
+const projectsData = [
+  { id: 1, name: "ICJ Proceedings Translation", assignedTo: "Dr. Elena Rossi", deadline: "2026-08-15", status: "In Progress" },
+  { id: 2, name: "Novartis Clinical Trial Docs", assignedTo: "Aisha Khan", deadline: "2026-08-05", status: "Pending" },
+  { id: 3, name: "EU Parliament Session Interpreting", assignedTo: "Marcus Klein", deadline: "2026-07-28", status: "Overdue" },
+  { id: 4, name: "Website Localization - Toyota", assignedTo: "Yuki Tanaka", deadline: "2026-09-01", status: "In Progress" }
 ];
+
 const profileEvents = [
-  "Project Alpha - Completed",
-  "Project Beta - Assigned"
+  "ICJ Proceedings - Completed (Jul 12)",
+  "Novartis Clinical Trial - Assigned (Jul 20)",
+  "EU Parliament Interpreting - Completed (Jul 22)"
 ];
-const workProgress = [
-  { project: "Project Alpha", progress: 75 },
-  { project: "Project Beta", progress: 0 }
+
+const workProgressData = [
+  { project: "ICJ Proceedings Translation", progress: 87 },
+  { project: "Novartis Clinical Trial Docs", progress: 45 }
 ];
+
 const revenueData = {
-  labels: ['April', 'May', 'June', 'July'],
-  values: [12000, 15000, 13000, 17000]
+  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  values: [142000, 158000, 174000, 132000, 197000, 184000]
 };
 
-/* --- AUTH & ROLE LOGIC --- */
-let currentUser = null;
+// ============== SECTION NAVIGATION ==============
+function showSection(section) {
+  // Hide all sections
+  document.querySelectorAll('section[id^="section-"]').forEach(el => el.classList.add('hidden'));
+  
+  // Show requested section
+  const target = document.getElementById('section-' + section);
+  if (target) target.classList.remove('hidden');
+  
+  // Update nav active state
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(section)) {
+      link.classList.add('active');
+    }
+  });
+  
+  // Scroll to top of page
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  
+  // If dashboard requested and user not logged in, show login
+  if (section === 'dashboard' && !currentUser) {
+    showLoginModal();
+  }
+}
 
-function showLogin(errorMsg = "") {
-  document.getElementById('loginOverlay').style.display = "flex";
-  document.getElementById('loginError').style.display = errorMsg ? "block" : "none";
-  document.getElementById('loginError').textContent = errorMsg;
+// Mobile nav toggle
+function toggleMobileNav() {
+  const navLinks = document.getElementById('navLinks');
+  if (navLinks.style.display === 'flex') {
+    navLinks.style.display = 'none';
+  } else {
+    navLinks.style.display = 'flex';
+    navLinks.style.flexDirection = 'column';
+    navLinks.style.position = 'absolute';
+    navLinks.style.background = 'white';
+    navLinks.style.top = '70px';
+    navLinks.style.right = '20px';
+    navLinks.style.boxShadow = 'var(--shadow)';
+    navLinks.style.padding = '1rem';
+    navLinks.style.borderRadius = '8px';
+  }
 }
-function hideLogin() {
-  document.getElementById('loginOverlay').style.display = "none";
+
+// ============== MODALS ==============
+function showLoginModal() {
+  document.getElementById('loginModal').classList.add('active');
+  document.getElementById('loginError').style.display = 'none';
 }
+
+function hideLoginModal() {
+  document.getElementById('loginModal').classList.remove('active');
+}
+
+function showQuoteModal() {
+  document.getElementById('quoteModal').classList.add('active');
+}
+
+function hideQuoteModal() {
+  document.getElementById('quoteModal').classList.remove('active');
+}
+
+// ============== AUTH ==============
 function handleLogin(e) {
   e.preventDefault();
-  const user = document.getElementById('loginUser').value.trim();
-  const pass = document.getElementById('loginPass').value.trim();
+  
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
   const role = document.getElementById('loginRole').value;
-  if (!user || !pass) {
-    showLogin("Please enter username and password.");
+  
+  if (!username || !password) {
+    document.getElementById('loginError').textContent = 'Please enter username and password.';
+    document.getElementById('loginError').style.display = 'block';
     return;
   }
-  // Simulate login success
-  currentUser = { name: user, role: role };
-  hideLogin();
-  setupRoleBasedUI();
-  renderAll();
+  
+  // Simulate login
+  currentUser = { 
+    name: username, 
+    role: role,
+    loginTime: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  };
+  
+  hideLoginModal();
+  updateLoginUI();
+  
+  // Show dashboard
+  showSection('dashboard');
+  renderDashboard();
 }
-document.getElementById('loginBox').addEventListener('submit', handleLogin);
-showLogin();
 
-/* --- ROLE-BASED NAVIGATION --- */
-function setupRoleBasedUI() {
-  // Hide admin-only nav buttons if not admin
-  document.querySelectorAll('[data-admin-only="true"]').forEach(btn => {
-    btn.style.display = (currentUser.role === 'admin') ? '' : 'none';
-  });
-}
-
-/* --- NAVIGATION LOGIC --- */
-const nav = document.getElementById('nav');
-const menuToggle = document.getElementById('menuToggle');
-const sections = {
-  sessions: document.getElementById('page-sessions'),
-  projects: document.getElementById('page-projects'),
-  calendar: document.getElementById('page-calendar'),
-  revenue: document.getElementById('page-revenue'),
-  profile: document.getElementById('page-profile')
-};
-function showSection(page) {
-  Object.keys(sections).forEach(key => {
-    sections[key].classList.toggle('hidden', key !== page);
-  });
-  document.querySelectorAll('nav button[data-page]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.page === page);
-  });
-  // Close nav on mobile
-  nav.classList.remove('open');
-}
-nav.addEventListener('click', e => {
-  if (e.target.tagName === "BUTTON" && e.target.dataset.page) {
-    // Prevent access to admin-only pages
-    if (e.target.dataset.adminOnly === "true" && currentUser.role !== "admin") {
-      alert("Access denied: Admins only.");
-      return;
-    }
-    showSection(e.target.dataset.page);
-  }
-});
-menuToggle.addEventListener('click', () => nav.classList.toggle('open'));
-menuToggle.addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.key === ' ') nav.classList.toggle('open');
-});
-document.getElementById('logoutBtn').addEventListener('click', () => {
-  currentUser = null;
-  showLogin();
-});
-
-/* --- DASHBOARD RENDERING --- */
-function renderSessions(filter = "") {
-  const tbody = document.getElementById('sessionsTableBody');
-  tbody.innerHTML = "";
-  sessions.filter(s => s.user.toLowerCase().includes(filter.toLowerCase()))
-    .forEach(s => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${s.user}</td><td>${s.role}</td><td>${s.loginTime}</td><td>${s.status}</td>`;
-      tbody.appendChild(tr);
+function updateLoginUI() {
+  const loginBtn = document.getElementById('loginNavBtn');
+  
+  if (currentUser) {
+    loginBtn.innerHTML = `<i class="fas fa-user-check"></i> ${currentUser.name.split(' ')[0]}`;
+    loginBtn.onclick = () => showSection('dashboard');
+    
+    // Show admin-only nav if applicable
+    document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+      el.style.display = currentUser.role === 'admin' ? '' : 'none';
     });
+  } else {
+    loginBtn.innerHTML = `<i class="fas fa-user"></i> Login`;
+    loginBtn.onclick = showLoginModal;
+  }
 }
-document.getElementById('sessionSearch').addEventListener('input', e => renderSessions(e.target.value));
 
-function renderProjects() {
-  const tbody = document.getElementById('projectsTableBody');
-  tbody.innerHTML = "";
-  projects.forEach(p => {
+function logout() {
+  currentUser = null;
+  document.getElementById('section-dashboard').classList.add('hidden');
+  showSection('home');
+  updateLoginUI();
+  
+  // Reset dashboard nav buttons
+  document.querySelectorAll('#section-dashboard .btn').forEach(btn => btn.classList.remove('active'));
+}
+
+// ============== DASHBOARD ==============
+function renderDashboard() {
+  if (!currentUser) return;
+  
+  // Welcome text
+  document.getElementById('userNameDisplay').textContent = currentUser.name;
+  
+  // Update metrics
+  document.getElementById('metricProjects').textContent = projectsData.length;
+  document.getElementById('metricSessions').textContent = sessionsData.filter(s => s.status === 'Active').length;
+  document.getElementById('metricRevenue').textContent = '$184k';
+  document.getElementById('metricSatisfaction').textContent = '97';
+  
+  // Render initial tab
+  showDashboardTab('sessions');
+}
+
+function showDashboardTab(tab) {
+  // Hide all dashboard sections
+  document.querySelectorAll('#section-dashboard .dashboard-section').forEach(el => el.classList.add('hidden'));
+  
+  // Deactivate all tabs
+  document.querySelectorAll('#section-dashboard .btn').forEach(el => el.classList.remove('active'));
+  
+  // Show selected tab
+  const target = document.getElementById('dashboard-' + tab);
+  if (target) target.classList.remove('hidden');
+  
+  // Activate tab button
+  const tabBtn = document.getElementById('tab-' + tab);
+  if (tabBtn) tabBtn.classList.add('active');
+  
+  // Render specific content
+  if (tab === 'sessions') renderSessions();
+  else if (tab === 'projects') renderProjects();
+  else if (tab === 'calendar') renderCalendar();
+  else if (tab === 'revenue') renderRevenue();
+  else if (tab === 'profile') renderProfile();
+}
+
+// Sessions
+function renderSessions(filter = '') {
+  const tbody = document.getElementById('sessionsTableBody');
+  tbody.innerHTML = '';
+  
+  const filtered = sessionsData.filter(s => 
+    s.user.toLowerCase().includes(filter.toLowerCase()) || 
+    s.role.toLowerCase().includes(filter.toLowerCase())
+  );
+  
+  filtered.forEach(session => {
     const tr = document.createElement('tr');
-    if (p.status === "Overdue") tr.style.color = "red";
-    tr.innerHTML = `<td>${p.name}</td><td>${p.assignedTo}</td><td>${p.deadline}</td><td>${p.status}</td>`;
+    const statusClass = session.status === 'Active' ? 'status-active' : 'status-pending';
+    
+    tr.innerHTML = `
+      <td><strong>${session.user}</strong></td>
+      <td>${session.role}</td>
+      <td>${session.loginTime}</td>
+      <td><span class="status ${statusClass}">${session.status}</span></td>
+      <td>
+        <button onclick="updateSessionStatus(${session.id})" class="btn btn-sm" style="padding:0.25rem 0.65rem; font-size:0.75rem; background:#E0E7FF; color:#334155;">Toggle</button>
+        <button onclick="deleteSession(${session.id})" class="btn btn-sm" style="padding:0.25rem 0.65rem; font-size:0.75rem; background:#FEE2E2; color:#991B1B; margin-left:4px;">×</button>
+      </td>
+    `;
     tbody.appendChild(tr);
   });
 }
 
-function renderProfile() {
-  document.getElementById('profile-info').innerHTML = `
-    <p><strong>Name:</strong> ${currentUser.name}</p>
-    <p><strong>Role:</strong> ${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}</p>
-  `;
-  document.getElementById('event-history').innerHTML =
-    profileEvents.map(ev => `<li>${ev}</li>`).join('');
-  document.getElementById('work-progress').innerHTML =
-    workProgress.map(wp => `<p>${wp.project}: ${wp.progress}% complete</p>`).join('');
+function filterSessions() {
+  const filter = document.getElementById('sessionSearch').value;
+  renderSessions(filter);
 }
 
-let calendarInstance = null;
-function renderCalendar() {
-  if (calendarInstance) {
-    calendarInstance.destroy();
+function addNewSession() {
+  const user = prompt('Enter user name:');
+  if (!user) return;
+  
+  const role = prompt('Enter role (Translator/Interpreter):', 'Translator');
+  const newSession = {
+    id: Date.now(),
+    user: user,
+    role: role || 'Translator',
+    loginTime: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+    status: 'Active'
+  };
+  
+  sessionsData.unshift(newSession);
+  renderSessions();
+}
+
+function updateSessionStatus(id) {
+  const session = sessionsData.find(s => s.id === id);
+  if (!session) return;
+  
+  session.status = session.status === 'Active' ? 'Idle' : 'Active';
+  renderSessions(document.getElementById('sessionSearch').value);
+}
+
+function deleteSession(id) {
+  if (!confirm('Remove this session?')) return;
+  
+  const index = sessionsData.findIndex(s => s.id === id);
+  if (index > -1) {
+    sessionsData.splice(index, 1);
+    renderSessions(document.getElementById('sessionSearch').value);
   }
-  calendarInstance = new FullCalendar.Calendar(document.getElementById('calendar'), {
+}
+
+// Projects
+function renderProjects() {
+  const tbody = document.getElementById('projectsTableBody');
+  tbody.innerHTML = '';
+  
+  projectsData.forEach(project => {
+    const tr = document.createElement('tr');
+    let statusClass = 'status-pending';
+    
+    if (project.status === 'In Progress') statusClass = 'status-active';
+    else if (project.status === 'Overdue') statusClass = 'status-overdue';
+    else if (project.status === 'Completed') statusClass = 'status-completed';
+    
+    tr.innerHTML = `
+      <td><strong>${project.name}</strong></td>
+      <td>${project.assignedTo}</td>
+      <td>${project.deadline}</td>
+      <td><span class="status ${statusClass}">${project.status}</span></td>
+      <td>
+        <button onclick="updateProjectStatus(${project.id})" class="btn btn-sm" style="padding:0.25rem 0.65rem; font-size:0.75rem; background:#E0E7FF; color:#334155;">Update</button>
+        <button onclick="deleteProject(${project.id})" class="btn btn-sm" style="padding:0.25rem 0.65rem; font-size:0.75rem; background:#FEE2E2; color:#991B1B; margin-left:4px;">×</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addNewProject() {
+  const name = prompt('Project name:');
+  if (!name) return;
+  
+  const assignedTo = prompt('Assigned to:');
+  const deadline = prompt('Deadline (YYYY-MM-DD):', '2026-09-15');
+  
+  const newProject = {
+    id: Date.now(),
+    name: name,
+    assignedTo: assignedTo || 'Unassigned',
+    deadline: deadline,
+    status: 'Pending'
+  };
+  
+  projectsData.unshift(newProject);
+  renderProjects();
+}
+
+function updateProjectStatus(id) {
+  const project = projectsData.find(p => p.id === id);
+  if (!project) return;
+  
+  const statuses = ['Pending', 'In Progress', 'Completed', 'Overdue'];
+  const currentIndex = statuses.indexOf(project.status);
+  project.status = statuses[(currentIndex + 1) % statuses.length];
+  
+  renderProjects();
+}
+
+function deleteProject(id) {
+  if (!confirm('Delete this project?')) return;
+  
+  const idx = projectsData.findIndex(p => p.id === id);
+  if (idx > -1) {
+    projectsData.splice(idx, 1);
+    renderProjects();
+  }
+}
+
+// Calendar
+function renderCalendar() {
+  const container = document.getElementById('calendar');
+  if (calendarInstance) calendarInstance.destroy();
+  
+  calendarInstance = new FullCalendar.Calendar(container, {
     initialView: 'dayGridMonth',
-    height: 420,
-    events: [
-      { title: 'Project Alpha', start: '2025-07-10', end: '2025-07-15', color: '#007bff' },
-      { title: 'Interpreter B Available', start: '2025-07-16', allDay: true, color: '#28a745' }
-    ],
+    height: 480,
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
-      right: 'dayGridMonth,timeGridWeek'
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    events: [
+      { title: 'ICJ Proceedings Translation', start: '2026-08-10', end: '2026-08-15', color: '#3B82F6' },
+      { title: 'Novartis Clinical Trial', start: '2026-08-05', color: '#10B981' },
+      { title: 'EU Parliament Session', start: '2026-07-28', end: '2026-07-29', color: '#EF4444' },
+      { title: 'Toyota Localization Review', start: '2026-08-20', color: '#8B5CF6' },
+      { title: 'Interpreter Availability', start: '2026-08-01', allDay: true, color: '#F59E0B' }
+    ],
+    eventClick: function(info) {
+      alert(`Event: ${info.event.title}\nDate: ${info.event.startStr}`);
     }
   });
+  
   calendarInstance.render();
 }
 
-let revenueChart = null;
+// Revenue
 function renderRevenue() {
-  if (currentUser.role !== "admin") return;
-  const ctx = document.getElementById('revenueChart').getContext('2d');
-  if (revenueChart) revenueChart.destroy();
-  revenueChart = new Chart(ctx, {
-    type: 'bar',
+  if (currentUser && currentUser.role !== 'admin') {
+    alert('Revenue reports are only available to administrators.');
+    showDashboardTab('sessions');
+    return;
+  }
+  
+  const ctx = document.getElementById('revenueChart');
+  if (!ctx) return;
+  
+  if (revenueChartInstance) revenueChartInstance.destroy();
+  
+  revenueChartInstance = new Chart(ctx, {
+    type: 'line',
     data: {
       labels: revenueData.labels,
       datasets: [{
-        label: 'Revenue ($)',
+        label: 'Monthly Revenue ($)',
         data: revenueData.values,
-        backgroundColor: 'rgba(0, 74, 173, 0.7)'
+        borderColor: '#3B82F6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true
       }]
     },
     options: {
       responsive: true,
-      scales: { y: { beginAtZero: true } }
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => '$' + (v / 1000) + 'k' } }
+      }
     }
   });
 }
 
-function renderAll() {
-  renderSessions();
-  renderProjects();
-  renderProfile();
-  renderCalendar();
-  renderRevenue();
-  // Default to sessions dashboard
-  showSection('sessions');
+// Profile
+function renderProfile() {
+  const profileContainer = document.getElementById('profile-info');
+  profileContainer.innerHTML = `
+    <div style="background:#F8FAFC; padding:1.75rem; border-radius:10px; margin-bottom:1.5rem;">
+      <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
+        <div style="width:68px; height:68px; background:#64748B; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:white; font-size:1.85rem; font-weight:700;">${currentUser.name.split(' ').map(n => n[0]).join('')}</div>
+        <div>
+          <div style="font-size:1.35rem; font-weight:700;">${currentUser.name}</div>
+          <div style="color:#64748B;">${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}</div>
+        </div>
+      </div>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.95rem;">
+        <div><strong>Member since:</strong> 2023</div>
+        <div><strong>Projects completed:</strong> 142</div>
+        <div><strong>Avg rating:</strong> 4.9 / 5</div>
+        <div><strong>Languages:</strong> 7</div>
+      </div>
+    </div>
+  `;
+  
+  // Event history
+  const eventsList = document.getElementById('event-history');
+  eventsList.innerHTML = profileEvents.map(ev => `<li style="margin-bottom:0.5rem;">${ev}</li>`).join('');
+  
+  // Work progress
+  const progressContainer = document.getElementById('work-progress');
+  progressContainer.innerHTML = workProgressData.map(item => `
+    <div style="margin-bottom:1.25rem;">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:0.3rem;">
+        <div>${item.project}</div>
+        <div><strong>${item.progress}%</strong></div>
+      </div>
+      <div style="background:#E2E8F0; height:8px; border-radius:9999px; overflow:hidden;">
+        <div style="width:${item.progress}%; height:100%; background:linear-gradient(to right, #3B82F6, #60A5FA); border-radius:9999px;"></div>
+      </div>
+    </div>
+  `).join('');
 }
 
-/* --- INITIALIZATION --- */
-if (currentUser) {
-  setupRoleBasedUI();
-  renderAll();
+// ============== FORM SUBMISSIONS ==============
+function submitContactForm(e) {
+  e.preventDefault();
+  
+  const btn = e.target.querySelector('button');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Sending...`;
+  btn.disabled = true;
+  
+  setTimeout(() => {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+    
+    showToast('Thank you! Your message has been received. We will contact you within 2 hours.');
+    document.getElementById('contactForm').reset();
+  }, 1350);
 }
+
+function submitQuoteForm(e) {
+  e.preventDefault();
+  
+  hideQuoteModal();
+  
+  setTimeout(() => {
+    showToast('Quote request submitted successfully! Our team will respond within 1 hour.');
+    document.getElementById('quoteForm').reset();
+  }, 300);
+}
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'success-toast';
+  toast.innerHTML = `
+    <i class="fas fa-check-circle"></i> 
+    <span>${message}</span>
+  `;
+  
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.transition = 'all 0.3s';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.parentNode.removeChild(toast), 300);
+  }, 3800);
+}
+
+// ============== INITIALIZATION ==============
+function initializeSite() {
+  // Show home section by default
+  document.getElementById('section-home').classList.remove('hidden');
+  document.querySelectorAll('section[id^="section-"]').forEach(el => {
+    if (el.id !== 'section-home') el.classList.add('hidden');
+  });
+  
+  // Make nav links active on click
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', function() {
+      document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  
+  // Demo login hint on console
+  console.log('%c[SAPIENS] Demo ready. Use login modal with any username + demo123', 'color:#64748B');
+  
+  // Preload some data hints
+  setTimeout(() => {
+    // Optional: show a subtle hint
+  }, 4000);
+  
+  // Keyboard support for modals
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.active').forEach(modal => modal.classList.remove('active'));
+    }
+  });
+  
+  // Seed some demo sessions if needed
+  if (sessionsData.length === 0) {
+    // already seeded above
+  }
+  
+  // Make sure all sections start hidden except home
+  console.log('%c[SAPIENS] Full site initialized successfully.', 'color:#64748B');
+}
+
+// Boot the application
+initializeSite();
 </script>
 
 </body>
