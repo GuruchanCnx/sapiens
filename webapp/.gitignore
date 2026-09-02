@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+build/
+
+# Local secrets & environment
+.env
+.env.local
+.env*.local
+
+# Runnable MVP database (node:sqlite) — replace with managed Postgres in production
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Uploaded client documents — never commit real client files
+.uploads/
+
+# Verification artefacts
+/qa/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
