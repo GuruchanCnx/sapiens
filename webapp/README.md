@@ -215,6 +215,18 @@ the operational report is asserted to contain **no** revenue, invoice, price or 
   installed Next version no longer needs it.
 - No email is sent anywhere: the contact and quote forms record to the database instead, which
   is why an administrator queue exists in the product.
+- **Workspace forms need JavaScript.** Sign-in and every workspace mutation reach their server
+  action through the shared `ActionForm` wrapper, so React renders those forms with its
+  *"React form unexpectedly submitted"* placeholder rather than a submittable `action` URL. The
+  public contact form passes its action straight to `useActionState`, so it does render React's
+  no-JS `multipart/form-data` encoding. Read-only pages and the three search/filter forms
+  (projects, assignments, quotes, all plain `GET` forms) work without JS.
+- **No browser-level end-to-end test.** This environment has no browser binary, so the React
+  form → server-action transport was not exercised by an automated test: `scripts/smoke.mjs`
+  covers the REST routes, which run the same `src/services/*` functions the actions call. Typecheck,
+  build and 53 smoke assertions are green; clicking through the forms in a real browser is still
+  worth doing before this is called production-ready. Action POSTs also require a matching
+  `Origin` header (Next's built-in CSRF check), which is confirmed active in the server log.
 
 ---
 
