@@ -1,0 +1,36 @@
+{
+  "name": "sapiens-webapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sapiens International language-services MVP (public site + operations workspace)",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "node scripts/reset-db.mjs",
+    "verify": "npm run typecheck && npm run build",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "next": "^15.5.25",
+    "next-auth": "5.0.0-beta.32",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.9.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.26"
+  },
+  "comment": "overrides: Next pins postcss@8.4.31, which carries four published advisories (see README security notes). 8.5.x is the same major and patches all four."
+}

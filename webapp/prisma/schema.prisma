@@ -1,0 +1,350 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Production migration blueprint — NOT executed by the runnable MVP.
+//
+// The demo application talks to Node's built-in SQLite driver through src/db, using the
+// DDL in src/db/schema.ts. This file is the same domain model expressed for PostgreSQL +
+// Prisma, so moving to a managed database is a port of src/db and src/services rather than
+// a redesign. Run `prisma migrate dev` against a real database to adopt it.
+//
+// Deliberate differences from the SQLite store, all of them production requirements:
+//   * timestamptz instead of ISO text, so due-date arithmetic is timezone-aware
+//   * enum column types instead of CHECK-on-text, so an invalid status cannot be written
+//   * attachment storage_key pointing at private object storage instead of a local path
+//   * password hash + explicit account lifecycle, no seeded demo accounts
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TRANSLATOR
+  INTERPRETER
+  CLIENT
+}
+
+enum ProjectStatus {
+  intake
+  triaged
+  assigned
+  in_production
+  review
+  delivered
+  on_hold
+  closed
+  cancelled
+}
+
+enum Priority {
+  low
+  normal
+  high
+  urgent
+}
+
+enum AssignmentStatus {
+  pending
+  accepted
+  declined
+  in_progress
+  submitted
+  approved
+}
+
+enum Discipline {
+  translation
+  interpreting
+  review
+  equipment
+}
+
+enum AvailabilityState {
+  available
+  limited
+  unavailable
+}
+
+enum EventMode {
+  on_site
+  remote
+  hybrid
+}
+
+enum EventStatus {
+  scheduled
+  confirmed
+  completed
+  cancelled
+}
+
+enum QuoteStatus {
+  new
+  under_review
+  quoted
+  accepted
+  declined
+  withdrawn
+}
+
+model Language {
+  code       String   @id
+  nameEn     String   @map("name_en")
+  nameTh     String   @map("name_th")
+  category   String
+  highDemand Boolean  @default(false) @map("is_demand_high")
+  note       String?
+  skills     UserLanguage[]
+  sourceOf   Project[]  @relation("SourceLanguage")
+  targetOf   Project[]  @relation("TargetLanguage")
+
+  @@map("languages")
+}
+
+model Service {
+  key         String  @id
+  title       String
+  summary     String
+  detail      String
+  deliverable String
+  sortOrder   Int     @default(0) @map("sort_order")
+  projects    Project[]
+  quotes      QuoteRequest[]
+
+  @@map("services")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  role         Role
+  passwordHash String   @map("password_hash")
+  organisation String?
+  phone        String?
+  isActive     Boolean  @default(true) @map("is_active")
+  bio          String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  skills           UserLanguage[]
+  assignments      Assignment[]
+  availability     Availability[]
+  projectsCreated  Project[]    @relation("ProjectCreator")
+  projectsAsClient Project[]    @relation("ProjectClient")
+  eventsCreated    Event[]      @relation("EventCreator")
+  quotesSubmitted  QuoteRequest[] @relation("QuoteSubmitter")
+  quotesHandled    QuoteRequest[] @relation("QuoteHandler")
+  notifications    Notification[]
+  activity         ActivityLog[]
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+/// Which languages a person works in, and how well.
+model UserLanguage {
+  id          Int    @id @default(autoincrement())
+  userId      Int    @map("user_id")
+  languageId  String @map("language_id")
+  skill       String // source | target | both
+  proficiency String // native | fluent | working
+
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageId], references: [code], onDelete: Cascade)
+
+  @@unique([userId, languageId, skill])
+  @@map("user_languages")
+}
+
+model Project {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique
+  title          String
+  clientName     String   @map("client_name")
+  clientUserId   Int?     @map("client_user_id")
+  serviceKey     String   @map("service_key")
+  sourceLanguage String   @map("source_language")
+  targetLanguage String   @map("target_language")
+  status         ProjectStatus @default(intake)
+  priority       Priority @default(normal)
+  dueDate        DateTime? @map("due_date") @db.Date
+  wordCount      Int?    @map("word_count")
+  fieldOfWork    String?  @map("field_of_work")
+  instructions   String?
+  /// Set once, when the project is marked delivered: was it on or before the due date?
+  onTime         Boolean? @map("on_time")
+  createdById    Int?     @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  client       User?        @relation("ProjectClient", fields: [clientUserId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  service      Service      @relation(fields: [serviceKey], references: [key])
+  source       Language     @relation("SourceLanguage", fields: [sourceLanguage], references: [code])
+  target       Language     @relation("TargetLanguage", fields: [targetLanguage], references: [code])
+  assignments  Assignment[]
+  events       Event[]
+
+  @@index([status])
+  @@index([dueDate])
+  @@index([clientUserId])
+  @@map("projects")
+}
+
+model Assignment {
+  id            Int   @id @default(autoincrement())
+  projectId     Int   @map("project_id")
+  userId        Int   @map("user_id")
+  discipline    Discipline
+  status        AssignmentStatus @default(pending)
+  allocatedHours Float? @map("allocated_hours")
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// One person cannot hold the same role on the same project twice.
+  @@unique([projectId, userId, discipline])
+  @@index([userId, status])
+  @@map("assignments")
+}
+
+model Availability {
+  id            Int   @id @default(autoincrement())
+  userId        Int   @map("user_id")
+  day           DateTime @db.Date
+  state         AvailabilityState
+  capacityHours Float  @default(0) @map("capacity_hours")
+  note          String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([day])
+  @@map("availability")
+}
+
+/// A conference, booth shift, site visit or kick-off call.
+model Event {
+  id         Int    @id @default(autoincrement())
+  projectId  Int?   @map("project_id")
+  title      String
+  venue      String
+  mode       EventMode  @default(on_site)
+  startsAt   DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime @map("ends_at") @db.Timestamptz(6)
+  languages  String
+  equipment  String?
+  status     EventStatus @default(scheduled)
+  notes      String?
+  createdById Int? @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project  Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdBy User?  @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([startsAt])
+  @@map("events")
+}
+
+model QuoteRequest {
+  id             Int   @id @default(autoincrement())
+  reference      String   @unique
+  contactName    String   @map("contact_name")
+  contactEmail   String   @map("contact_email")
+  phone          String?
+  organisation   String?
+  serviceKey     String   @map("service_key")
+  sourceLanguage String   @map("source_language")
+  targetLanguage String   @map("target_language")
+  projectContext String   @map("project_context")
+  wordCount      Int?     @map("word_count")
+  deadline       DateTime? @db.Date @map("deadline")
+  status         QuoteStatus @default(new)
+  reviewNotes    String?  @map("review_notes")
+  submittedById  Int?     @map("submitted_by")
+  handledById    Int?     @map("handled_by")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  service     Service  @relation(fields: [serviceKey], references: [key])
+  submittedBy User?    @relation("QuoteSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  handledBy   User?    @relation("QuoteHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  attachments QuoteAttachment[]
+
+  @@index([status, createdAt])
+  @@map("quote_requests")
+}
+
+/// Metadata only. The bytes live in private object storage; `storageKey` is never public.
+model QuoteAttachment {
+  id        Int    @id @default(autoincrement())
+  quoteId   Int    @map("quote_id")
+  filename  String
+  storageKey String @map("storage_key")
+  mimeType  String @map("mime_type")
+  sizeBytes Int    @map("size_bytes")
+  sha256    String
+  /// Set by the malware scanner before the file becomes downloadable.
+  scannedAt DateTime? @map("scanned_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  quote QuoteRequest @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+  @@map("quote_attachments")
+}
+
+model ContactMessage {
+  id           Int   @id @default(autoincrement())
+  name         String
+  email        String
+  phone        String?
+  organisation String?
+  topic        String
+  message      String
+  status       String  @default("new")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("contact_messages")
+}
+
+model Notification {
+  id        Int   @id @default(autoincrement())
+  userId    Int   @map("user_id")
+  kind      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Append-only journal; the source of the workspace activity feed.
+model ActivityLog {
+  id        Int   @id @default(autoincrement())
+  actorId   Int?   @map("actor_id")
+  entity    String
+  entityId  Int    @map("entity_id")
+  action    String
+  detail    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@map("activity_log")
+}
